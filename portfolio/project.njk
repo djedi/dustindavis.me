@@ -7,54 +7,65 @@ pagination:
 permalink: /portfolio/{{ project.slug }}/
 fullWidth: true
 eleventyComputed:
-  title: '{{ project.name }} — Portfolio — Dustin Davis'
+  title: '{{ project.name }}'
   description: '{{ project.summary }}'
 ---
+{% from "components/ui.njk" import button, textLink, tags, coverImage %}
 
-<article class="section portfolio-detail" style="padding-top:2.5rem;">
-  <div class="section__label"><span class="prompt">$</span> <span class="cmd">cat</span> ~/projects/{{ project.slug }}/README</div>
-  <p><a href="/portfolio/">← All projects</a></p>
-
-  <header class="portfolio-detail__head">
-    <img src="{{ project.icon }}" alt="" width="56" height="56" />
-    <div>
-      <h1>{{ project.name }}</h1>
-      <p class="portfolio-detail__tagline">{{ project.tagline }}</p>
+<article class="case">
+  <header class="case__head container">
+    <nav class="article__crumbs" aria-label="Breadcrumb">
+      <a href="/portfolio/">Work</a>{{ 'chevron-right' | icon | safe }}<span>{{ project.name }}</span>
+    </nav>
+    <div class="case__title-row">
+      <img src="{{ project.icon }}" alt="" width="64" height="64" />
+      <div>
+        <h1 class="page-head__title">{{ project.name }}</h1>
+        <p class="case__tagline">{{ project.tagline }}</p>
+      </div>
+    </div>
+    <div class="case__actions">
+      {{ button(project.url, 'Visit ' + project.name, 'arrow-up-right', 'accent', true) }}
+      {% for link in project.links %}{% if not loop.first %}<a class="btn btn--quiet" href="{{ link.url }}" rel="noopener"><span>{{ link.label }}</span>{{ 'arrow-up-right' | icon | safe }}</a>{% endif %}{% endfor %}
     </div>
   </header>
 
-  <img class="portfolio-detail__cover" src="{{ project.cover }}" srcset="{{ project.cover | replace('-cover.webp', '-cover-400.webp') }} 400w, {{ project.cover | replace('-cover.webp', '-cover-600.webp') }} 600w, {{ project.cover | replace('-cover.webp', '-cover-800.webp') }} 800w, {{ project.cover }} 1200w" sizes="(max-width: 1160px) 100vw, 1120px" alt="{{ project.coverAlt }}" width="1200" height="630" />
+  <figure class="case__cover container">{{ coverImage(project, '(max-width: 1240px) 100vw, 1200px', true) }}</figure>
 
-  <dl class="portfolio-facts">
-    <div><dt>Role</dt><dd>{{ project.role }}</dd></div>
-    <div><dt>Years</dt><dd>{{ project.years }}</dd></div>
-    <div><dt>Status</dt><dd>{{ project.status }}</dd></div>
-    <div class="portfolio-facts__links"><dt>Links</dt><dd>{% for link in project.links %}<a href="{{ link.url }}" target="_blank" rel="noopener noreferrer">{{ link.label }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</dd></div>
-  </dl>
+  <div class="case__grid container">
+    <dl class="facts">
+      <div><dt>Role</dt><dd>{{ project.role }}</dd></div>
+      <div><dt>Years</dt><dd>{{ project.years | replace(' – present', ' to present') }}</dd></div>
+      <div><dt>Status</dt><dd><span class="status status--{{ project.status | lower }}">{{ project.status }}</span></dd></div>
+      <div><dt>Built with</dt><dd>{{ tags(project.stack) }}</dd></div>
+    </dl>
 
-  <div class="prose">
-    <h2>The story</h2>
-    {% for p in project.story %}<p>{{ p }}</p>{% endfor %}
+    <div class="case__main">
+      <section class="prose">
+        <h2>The story</h2>
+        {% for p in project.story %}<p>{{ p }}</p>{% endfor %}
+      </section>
+
+      <section aria-labelledby="highlights-title">
+        <h2 class="case__h2" id="highlights-title">Highlights</h2>
+        <ul class="highlight-grid" role="list">
+          {% for h in project.highlights %}<li><h3>{{ h.title }}</h3><p>{{ h.body }}</p></li>{% endfor %}
+        </ul>
+      </section>
+
+      {% if project.related %}
+      <section aria-labelledby="related-title">
+        <h2 class="case__h2" id="related-title">Related writing</h2>
+        <ul class="related" role="list">
+          {% for r in project.related %}<li>{{ textLink(r.url, r.label) }}</li>{% endfor %}
+        </ul>
+      </section>
+      {% endif %}
+    </div>
   </div>
 
-  <h2>Highlights</h2>
-  <ul class="portfolio-highlights">
-    {% for h in project.highlights %}
-    <li><h3>{{ h.title }}</h3><p>{{ h.body }}</p></li>
-    {% endfor %}
-  </ul>
-
-  <h2>Built with</h2>
-  <ul class="portfolio-stack">
-    {% for tech in project.stack %}<li>{{ tech }}</li>{% endfor %}
-  </ul>
-
-  {% if project.related %}
-  <h2>Related posts</h2>
-  <ul>
-    {% for r in project.related %}<li><a href="{{ r.url }}">{{ r.label }}</a></li>{% endfor %}
-  </ul>
-  {% endif %}
-
-  <p class="cta-row"><a class="btn btn--primary" href="{{ project.url }}" target="_blank" rel="noopener noreferrer">Visit {{ project.name }}</a></p>
+  <nav class="pager container" aria-label="More projects">
+    {% if pagination.href.previous %}{% set prev = pagination.page.previous %}<a class="pager__link" href="{{ pagination.href.previous }}"><span class="eyebrow">{{ 'arrow-left' | icon | safe }} Previous</span><strong>{{ prev.name }}</strong></a>{% else %}<span></span>{% endif %}
+    {% if pagination.href.next %}{% set nxt = pagination.page.next %}<a class="pager__link pager__link--next" href="{{ pagination.href.next }}"><span class="eyebrow">Next {{ 'arrow-right' | icon | safe }}</span><strong>{{ nxt.name }}</strong></a>{% endif %}
+  </nav>
 </article>

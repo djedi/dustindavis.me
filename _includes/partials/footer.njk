@@ -1,0 +1,28 @@
+{% from "components/ui.njk" import socialLinks %}
+<footer class="site-footer">
+  <div class="container site-footer__grid">
+    <div class="site-footer__sign">
+      <img class="site-footer__signature" src="/images/signature-300.avif" alt="Dustin Davis" width="150" height="24" loading="lazy" />
+      <p>Software engineer and founder. Three decades of building software that people and businesses run on.</p>
+      {{ socialLinks(site.social) }}
+    </div>
+
+    <nav class="site-footer__col" aria-label="Site">
+      <h2 class="eyebrow">Site</h2>
+      <a href="/">Home</a>
+      {% for item in nav %}<a href="{{ item.url }}">{{ item.label }}</a>{% endfor %}
+      <a href="/blog/rss.xml">RSS feed</a>
+    </nav>
+
+    <nav class="site-footer__col" aria-label="Products">
+      <h2 class="eyebrow">Products</h2>
+      {% for project in portfolio | selectattr("featured") | sort(false, false, "featured") %}
+        <a href="{{ project.url }}" rel="noopener">{{ project.name }}</a>
+      {% endfor %}
+    </nav>
+  </div>
+  <div class="container site-footer__base">
+    <span>&copy; {% year %} {{ site.name }}</span>
+    <span>Built with Eleventy. Hosted on Netlify.</span>
+  </div>
+</footer>

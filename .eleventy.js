@@ -7,6 +7,7 @@ import { DateTime } from 'luxon';
 import MarkdownIt from 'markdown-it';
 import potrace from 'potrace';
 import sharp from 'sharp';
+import brands from './_data/brands.js';
 
 export default function (eleventyConfig) {
   eleventyConfig.addPlugin(syntaxHighlight);
@@ -50,6 +51,41 @@ export default function (eleventyConfig) {
   });
 
   eleventyConfig.addShortcode('year', () => `${new Date().getFullYear()}`);
+
+  // Icons: Lucide (lucide-static) for UI glyphs, _data/brands.js for logos.
+  // {% icon "arrow-right" %} or {{ "arrow-right" | icon }} (filter form works inside macros).
+  const iconCache = new Map();
+  const renderIcon = (name, label = '') => {
+    if (!iconCache.has(name)) {
+      let svg;
+      if (brands[name]) {
+        svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="${brands[name]}"/></svg>`;
+      } else {
+        const file = path.join('node_modules', 'lucide-static', 'icons', `${name}.svg`);
+        if (!fs.existsSync(file)) throw new Error(`Unknown icon: ${name}`);
+        svg = fs
+          .readFileSync(file, 'utf8')
+          .replace(/<!--[\s\S]*?-->/g, '')
+          .replace(/\s*class="[^"]*"/, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+      iconCache.set(name, svg);
+    }
+    const a11y = label ? `role="img" aria-label="${label}"` : 'aria-hidden="true" focusable="false"';
+    return iconCache.get(name).replace('<svg', `<svg class="icon icon--${name}" ${a11y}`);
+  };
+  eleventyConfig.addShortcode('icon', renderIcon);
+  eleventyConfig.addFilter('icon', renderIcon);
+
+  // Estimated reading time in minutes for a rendered or raw post body.
+  eleventyConfig.addFilter('readingTime', text => {
+    const words = String(text || '')
+      .replace(/<[^>]+>/g, ' ')
+      .split(/\s+/)
+      .filter(Boolean).length;
+    return Math.max(1, Math.round(words / 230));
+  });
 
   // Configure the Markdown-it library
   const markdownItOptions = {
@@ -108,6 +144,20 @@ export default function (eleventyConfig) {
 
     // Convert Map values to Array, sort, and return
     return Array.from(categoriesMap.values()).sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()));
+  });
+
+  // Topics ranked by how many posts use them: [{ name, count }]
+  eleventyConfig.addCollection('topics', collectionApi => {
+    const counts = new Map();
+    for (const item of collectionApi.getFilteredByGlob('blog/**/*.md')) {
+      for (const category of item.data.categories || []) {
+        const key = category.toLowerCase();
+        const entry = counts.get(key) || { name: category, count: 0 };
+        entry.count++;
+        counts.set(key, entry);
+      }
+    }
+    return [...counts.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
   });
 
   eleventyConfig.addCollection('blog', collectionApi => {

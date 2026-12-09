@@ -1,35 +1,29 @@
 ---
-title: Portfolio — Dustin Davis
-description: Products and projects built by Dustin Davis.
+title: Work
+description: Products, apps, and websites designed, built, and operated by Dustin Davis.
 permalink: /portfolio/
 fullWidth: true
 ---
+{% from "components/ui.njk" import projectCard %}
+{%- set featured = portfolio | selectattr("featured") | sort(false, false, "featured") -%}
+{%- set rest = portfolio | rejectattr("featured") -%}
 
-<div class="section" style="padding-top:2.5rem;">
-  <div class="section__label"><span class="prompt">$</span> <span class="cmd">ls</span> ~/projects</div>
-  <h1 style="margin-bottom:0.4rem;">Portfolio</h1>
-  <p style="color:var(--ink-soft); max-width:60ch;">Things I've built and still run. Some are businesses, some are weekend experiments that got out of hand.</p>
+<header class="page-head container">
+  <p class="eyebrow">Work</p>
+  <h1 class="page-head__title">Things I've built and still run.</h1>
+  <p class="page-head__intro">{{ portfolio | length }} live products and sites. I designed, built, and operate every one of them, from the database to the deploy. Some are businesses. Some are weekend experiments that got out of hand.</p>
+</header>
 
-  <ul class="portfolio-grid">
-    {% for project in portfolio %}
-    <li class="portfolio-card">
-      <a href="/portfolio/{{ project.slug }}/" class="portfolio-card__cover">
-        <img src="{{ project.cover | replace('-cover.webp', '-cover-600.webp') }}" srcset="{{ project.cover | replace('-cover.webp', '-cover-400.webp') }} 400w, {{ project.cover | replace('-cover.webp', '-cover-600.webp') }} 600w, {{ project.cover | replace('-cover.webp', '-cover-800.webp') }} 800w, {{ project.cover }} 1200w" sizes="(max-width: 780px) 100vw, 480px" alt="{{ project.coverAlt }}" width="1200" height="630" {% if loop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %} />
-      </a>
-      <div class="portfolio-card__body">
-        <div class="portfolio-card__head">
-          <img src="{{ project.icon }}" alt="" width="32" height="32" />
-          <h2><a href="/portfolio/{{ project.slug }}/">{{ project.name }}</a></h2>
-          <span class="portfolio-status">{{ project.status }}</span>
-        </div>
-        <p class="portfolio-card__meta">{{ project.role }} · {{ project.years }}</p>
-        <p>{{ project.summary }}</p>
-        <ul class="portfolio-stack">
-          {% for tech in project.stack %}<li>{{ tech }}</li>{% endfor %}
-        </ul>
-        <a class="link-arrow" href="/portfolio/{{ project.slug }}/">Read the case study</a>
-      </div>
-    </li>
-    {% endfor %}
-  </ul>
-</div>
+<section class="container section section--tight" aria-labelledby="products-title">
+  <h2 class="eyebrow" id="products-title">Products</h2>
+  <div class="project-grid project-grid--two">
+    {% for project in featured %}{{ projectCard(project, 'default', '(max-width: 720px) 100vw, 580px', 3) }}{% endfor %}
+  </div>
+</section>
+
+<section class="container section section--tight" aria-labelledby="more-title">
+  <h2 class="eyebrow" id="more-title">More projects and client sites</h2>
+  <div class="project-rows">
+    {% for project in rest %}{{ projectCard(project, 'compact') }}{% endfor %}
+  </div>
+</section>

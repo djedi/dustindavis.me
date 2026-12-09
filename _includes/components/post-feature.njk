@@ -1,0 +1,17 @@
+{# Large article card with banner. Expects `post` in scope. An include (not a macro) because responsiveImage is async. #}
+<article class="post-feature">
+  <a class="post-feature__media" href="{{ post.url }}" tabindex="-1" aria-hidden="true">
+    {% if post.data.banner %}
+      {% set featureImage = post.inputPath | directoryPath %}
+      {% responsiveImage featureImage + '/' + post.data.banner, '', 'post-feature__img', 800, '', '(max-width: 900px) 100vw, 560px', 'lazy' %}
+    {% endif %}
+  </a>
+  <div class="post-feature__body">
+    <p class="post-feature__meta">
+      <span>Latest</span>
+      <time datetime="{{ post.date | date('yyyy-LL-dd') }}">{{ post.date | date('LLLL d, yyyy') }}</time>
+    </p>
+    <h3 class="post-feature__title"><a href="{{ post.url }}">{{ post.data.title }}</a></h3>
+    {% if post.data.description %}<p class="post-feature__desc">{{ post.data.description }}</p>{% endif %}
+  </div>
+</article>

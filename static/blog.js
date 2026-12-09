@@ -1,193 +1,72 @@
-function copyUrl(url, event) {
-  event.preventDefault();
-  const button = event.target;
-  const originalText = button.textContent;
+/* Writing index: live search and topic filters. State lives in ?q= so results are shareable. */
+(() => {
+  const input = document.getElementById('search-input');
+  const count = document.getElementById('post-count');
+  const empty = document.getElementById('archive-empty');
+  const ddg = document.getElementById('duckduckgo-url');
+  const chips = [...document.querySelectorAll('.chip[data-category]')];
+  const groups = [...document.querySelectorAll('.year-group')];
+  const rows = [...document.querySelectorAll('.post-row')];
+  if (!input) return;
 
-  navigator.clipboard.writeText(`https://dustindavis.me${url}`).then(
-    () => {
-      button.textContent = '✓ Copied!';
-      button.style.backgroundColor = '#177c23';
-      button.style.color = '#fff';
+  const active = new Set();
 
-      setTimeout(() => {
-        button.textContent = originalText;
-        button.style.backgroundColor = '';
-        button.style.color = '';
-      }, 2000);
-    },
-    err => {
-      console.error('Could not copy text: ', err);
+  function apply() {
+    const terms = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+    let shown = 0;
+    for (const row of rows) {
+      const cats = row.dataset.categories.split('|');
+      const matchCats = [...active].every(c => cats.includes(c));
+      const matchText = terms.every(t => row.dataset.search.includes(t));
+      const visible = matchCats && matchText;
+      row.hidden = !visible;
+      if (visible) shown++;
     }
-  );
-}
-
-// Expose for the inline onclick="copyUrl(...)" handlers in blog.njk
-window.copyUrl = copyUrl;
-
-let visiblePosts = 12;
-const postsPerPage = 12;
-const postCountEl = document.getElementById('post-count');
-const totalPosts = Number.parseInt(postCountEl.textContent, 10);
-let searchTerm = '';
-
-window.addEventListener('scroll', () => {
-  if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 500) {
-    loadMorePosts();
-  }
-});
-
-function loadMorePosts() {
-  const container = document.getElementById('blog-posts-container');
-  const hiddenPosts = container.querySelectorAll('.blog-post-box[style="display: none;"]');
-  let loadedCount = 0;
-
-  for (let i = 0; i < hiddenPosts.length && loadedCount < postsPerPage; i++) {
-    const post = hiddenPosts[i];
-    if (postMatchesSearch(post)) {
-      post.style.display = '';
-      visiblePosts++;
-      loadedCount++;
+    for (const group of groups) {
+      group.hidden = !group.querySelector('.post-row:not([hidden])');
     }
+    count.textContent = shown;
+    empty.hidden = shown > 0;
+    const query = [input.value.trim(), ...active].filter(Boolean).join(' ');
+    ddg.href = `https://duckduckgo.com/?q=${encodeURIComponent(`site:dustindavis.me ${query}`)}`;
+
+    const url = new URL(window.location);
+    if (input.value.trim()) url.searchParams.set('q', input.value.trim());
+    else url.searchParams.delete('q');
+    if (active.size) url.searchParams.set('topic', [...active].join(','));
+    else url.searchParams.delete('topic');
+    history.replaceState(null, '', url);
   }
 
-  if (visiblePosts >= totalPosts) {
-    window.removeEventListener('scroll', loadMorePosts);
-  }
-}
-
-function postMatchesSearch(post) {
-  const title = post.querySelector('h2').textContent.toLowerCase();
-  const description = post.querySelector('.blog-post-box__desc').textContent.toLowerCase();
-  const categories = Array.from(post.querySelectorAll('.blog-category')).map(cat => cat.textContent.toLowerCase());
-
-  return (
-    searchTerm === '' ||
-    title.includes(searchTerm) ||
-    description.includes(searchTerm) ||
-    categories.some(category => category.includes(searchTerm))
-  );
-}
-
-const searchInput = document.getElementById('search-input');
-const blogPosts = document.querySelectorAll('.blog-post-box');
-const categoryButtons = document.querySelectorAll('.blog-category');
-const activeCategories = new Set();
-const grepTerm = document.getElementById('grep-term');
-
-function debounce(func, wait) {
-  let timeout;
-  return function (...args) {
-    clearTimeout(timeout);
-    timeout = setTimeout(() => func.apply(this, args), wait);
-  };
-}
-
-function updateGrepTerm() {
-  if (grepTerm) grepTerm.textContent = searchTerm === '' ? '*' : searchTerm;
-}
-
-const debouncedSearch = debounce(() => {
-  searchTerm = searchInput.value.toLowerCase();
-  visiblePosts = 0;
-
-  // Update URL with search term
-  const url = new URL(window.location);
-  if (searchTerm) {
-    url.searchParams.set('q', searchTerm);
-  } else {
-    url.searchParams.delete('q');
-  }
-  history.pushState({}, '', url);
-
-  for (const post of blogPosts) {
-    if (postMatchesSearch(post)) {
-      post.style.display = visiblePosts < postsPerPage ? '' : 'none';
-      visiblePosts++;
-    } else {
-      post.style.display = 'none';
-    }
-  }
-  updatePostCount();
-  updateGrepTerm();
-}, 300);
-
-function updatePostCount() {
-  // if there is an active search term, use the search results count
-  if (searchTerm !== '') {
-    postCountEl.textContent = visiblePosts;
-  } else {
-    // otherwise, use the total number of posts
-    postCountEl.textContent = postCountEl.dataset.total;
-  }
-}
-
-function loadSearchFromURL() {
-  const url = new URL(window.location);
-  const urlSearchTerm = url.searchParams.get('q');
-  if (urlSearchTerm) {
-    searchInput.value = urlSearchTerm;
-    debouncedSearch();
-    highlightCategoryButtons();
-    updateDuckDuckGoSearchUrl();
-  }
-}
-window.addEventListener('DOMContentLoaded', loadSearchFromURL);
-
-searchInput.addEventListener('input', debouncedSearch);
-
-for (const button of categoryButtons) {
-  button.addEventListener('click', () => {
-    const category = button.textContent.trim().toLowerCase();
-    if (activeCategories.has(category)) {
-      activeCategories.delete(category);
-      button.classList.remove('active');
-      removeSearchInput(category);
-    } else {
-      activeCategories.add(category);
-      button.classList.add('active');
-      addSearchInput(category);
-    }
-    debouncedSearch();
-    updateDuckDuckGoSearchUrl();
+  let timer;
+  input.addEventListener('input', () => {
+    clearTimeout(timer);
+    timer = setTimeout(apply, 120);
   });
-}
 
-function removeSearchInput(category) {
-  let currentSearch = searchInput.value;
-  currentSearch = currentSearch.replace(new RegExp(category, 'gi'), '').trim();
-  searchInput.value = currentSearch;
-}
+  for (const chip of chips) {
+    chip.addEventListener('click', () => {
+      const cat = chip.dataset.category;
+      if (active.has(cat)) active.delete(cat);
+      else active.add(cat);
+      chip.setAttribute('aria-pressed', String(active.has(cat)));
+      apply();
+    });
+  }
 
-function addSearchInput(category) {
-  let currentSearch = searchInput.value;
-  currentSearch = `${currentSearch} ${category}`.trim();
-  searchInput.value = currentSearch;
-}
-
-searchInput.addEventListener('input', handleSearchInput);
-
-function handleSearchInput() {
-  highlightCategoryButtons();
-  updateDuckDuckGoSearchUrl();
-}
-
-function updateDuckDuckGoSearchUrl() {
-  const ddgAnchor = document.getElementById('duckduckgo-url');
-  const baseSearchTerm = 'site:dustindavis.me ';
-  const term = searchInput.value || 'automation';
-  ddgAnchor.href = `https://duckduckgo.com/?q=${encodeURIComponent(baseSearchTerm + term)}`;
-}
-
-function highlightCategoryButtons() {
-  const terms = searchInput.value.toLowerCase().split(' ');
-  activeCategories.clear();
-  for (const button of categoryButtons) {
-    const category = button.textContent.trim().toLowerCase();
-    if (terms.includes(category)) {
-      activeCategories.add(category);
-      button.classList.add('active');
-    } else {
-      button.classList.remove('active');
+  const params = new URLSearchParams(window.location.search);
+  // Old links used ?q=<topic>; treat a query that names a topic as that topic.
+  const q = params.get('q') || '';
+  const topics = (params.get('topic') || '').split(',').filter(Boolean);
+  if (q && chips.some(c => c.dataset.category === q.toLowerCase())) topics.push(q.toLowerCase());
+  else input.value = q;
+  for (const chip of chips) {
+    if (topics.includes(chip.dataset.category)) {
+      active.add(chip.dataset.category);
+      chip.setAttribute('aria-pressed', 'true');
+      const more = chip.closest('details');
+      if (more) more.open = true;
     }
   }
-}
+  if (q || topics.length) apply();
+})();
