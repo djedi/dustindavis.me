@@ -1,63 +1,59 @@
 ---
-title: Blog — Dustin Davis
-description: Articles on automation, software engineering, Django, and building things.
+title: Writing
+description: Articles by Dustin Davis on automation, software engineering, Django, AI, and building products.
 fullWidth: true
 ---
+{% from "components/ui.njk" import postRow %}
+{%- set allPosts = collections.blog -%}
 
-{% set allPosts = collections.blog %}
+<header class="page-head container">
+  <p class="eyebrow">Writing</p>
+  <h1 class="page-head__title">Notes from the workbench.</h1>
+  <p class="page-head__intro">{{ allPosts | length }} articles on automation, software engineering, and building products, written since {{ (allPosts | last).date | date('yyyy') }}. Mostly so future me remembers how I did it.</p>
+</header>
 
-<section class="section" style="padding-top:2.5rem;">
-  <div class="section__label">
-    <span class="prompt">$</span> <span class="cmd">grep</span> -ri "<span id="grep-term">*</span>" ~/blog
-    <span style="margin-left:auto; font-family:var(--mono); color:var(--ink-faint);">
-      <span id="post-count" data-total="{{ allPosts | length }}">{{ allPosts | length }}</span> posts
-    </span>
-  </div>
-
-  <div class="blog-search">
-    <div class="blog-search__field">
-      <span class="blog-search__prompt">/</span>
-      <input type="search" id="search-input" placeholder="search posts…" aria-label="Search blog posts" autofocus />
-    </div>
-
-    <div class="blog-tags">
-      {% for category in collections.categories %}
-        <button class="blog-category" type="button">{{ category }}</button>
-      {% endfor %}
-    </div>
-
-    <small class="ddg-search">
-      Can't find it? Try
-      <a href="https://duckduckgo.com/?q=site%3Adustindavis.me+automation" id="duckduckgo-url" target="_blank" rel="noopener">DuckDuckGo</a>.
-    </small>
-  </div>
-
-  <div class="blog-grid" id="blog-posts-container">
-    {% for post in allPosts %}
-      {% set imagePath = post.inputPath | directoryPath %}
-      <article class="blog-post-box"{% if loop.index > 12 %} style="display: none;"{% endif %}>
-        <a class="blog-post-url" href="{{ post.url }}">
-          {% if post.data.banner %}
-            <div class="blog-post-box__media">
-              {% responsiveImage imagePath + '/' + post.data.banner, post.data.title, "blog-image", 480 %}
-            </div>
-          {% endif %}
-          <div class="blog-post-box__body">
-            <h2 class="blog-post-box__title">{{ post.data.title }}</h2>
-            <div class="css-b983i2 blog-post-box__desc">{{ post.data.description }}</div>
-            <div class="blog-post-box__tags">
-              {% for category in post.data.categories %}
-                <span class="blog-category tag-static">{{ category }}</span>
-              {% endfor %}
-            </div>
-          </div>
-        </a>
-        <div class="copy-url-container">
-          <button class="copy-url-button" type="button" onclick="copyUrl('{{ post.url }}', event)">Copy URL</button>
+<section class="container archive" aria-label="Articles">
+  <div class="archive__tools">
+    <label class="search" for="search-input">
+      {{ 'search' | icon | safe }}
+      <span class="sr-only">Search articles</span>
+      <input type="search" id="search-input" placeholder="Search articles" autocomplete="off" />
+      <output class="search__count" id="post-count" for="search-input" data-total="{{ allPosts | length }}">{{ allPosts | length }}</output>
+    </label>
+    <div class="topics">
+      <div class="chips" role="group" aria-label="Popular topics">
+        {% for topic in collections.topics %}{% if loop.index <= 14 %}
+          <button class="chip" type="button" aria-pressed="false" data-category="{{ topic.name | lower }}">{{ topic.name }}</button>
+        {% endif %}{% endfor %}
+      </div>
+      <details class="topics__more">
+        <summary>More topics {{ 'chevron-down' | icon | safe }}</summary>
+        <div class="chips" role="group" aria-label="More topics">
+          {% for topic in collections.topics %}{% if loop.index > 14 %}
+            <button class="chip" type="button" aria-pressed="false" data-category="{{ topic.name | lower }}">{{ topic.name }}</button>
+          {% endif %}{% endfor %}
         </div>
-      </article>
+      </details>
+    </div>
+  </div>
+
+  <div class="archive__list" id="archive">
+    {% for post in allPosts %}
+      {%- set y = post.date | date('yyyy') -%}
+      {% if loop.first or (allPosts[loop.index0 - 1].date | date('yyyy')) != y %}
+        {% if not loop.first %}</div></section>{% endif %}
+        <section class="year-group" data-year="{{ y }}">
+          <h2 class="year-group__label">{{ y }}</h2>
+          <div class="post-list">
+      {% endif %}
+      {{ postRow(post) }}
+      {% if loop.last %}</div></section>{% endif %}
     {% endfor %}
+    <p class="archive__empty" id="archive-empty" hidden>
+      Nothing matches that search. Try
+      <a href="https://duckduckgo.com/?q=site%3Adustindavis.me" id="duckduckgo-url" rel="noopener">DuckDuckGo</a>.
+    </p>
   </div>
 </section>
 
-<script type="text/javascript" src="/static/blog.js?v={{ '/static/blog.js' | assetVersion }}"></script>
+<script src="/static/blog.js?v={{ '/static/blog.js' | assetVersion }}" defer></script>

@@ -1,0 +1,100 @@
+{#
+  Shared UI components. Import what you need:
+    {% from "components/ui.njk" import button, sectionHead, projectCard %}
+  Icons use the `icon` filter (Lucide + _data/brands.js) so they work inside macros.
+  Components that need async image processing live in their own include files
+  (components/post-feature.njk) because Nunjucks macros cannot await.
+#}
+
+{% macro button(href, label, icon=null, variant='primary', external=false, size='') %}
+<a class="btn btn--{{ variant }}{% if size %} btn--{{ size }}{% endif %}" href="{{ href }}"{% if external %} rel="noopener"{% endif %}>
+  <span>{{ label }}</span>{% if icon %}{{ icon | icon | safe }}{% endif %}
+</a>
+{% endmacro %}
+
+{% macro textLink(href, label, icon='arrow-right', external=false) %}
+<a class="text-link" href="{{ href }}"{% if external %} rel="noopener"{% endif %}><span>{{ label }}</span>{{ icon | icon | safe }}</a>
+{% endmacro %}
+
+{% macro sectionHead(eyebrow, title, intro=null, href=null, linkLabel=null, id=null) %}
+<header class="section-head">
+  <div class="section-head__text">
+    <p class="eyebrow">{{ eyebrow }}</p>
+    <h2 class="section-head__title"{% if id %} id="{{ id }}"{% endif %}>{{ title | safe }}</h2>
+    {% if intro %}<p class="section-head__intro">{{ intro | safe }}</p>{% endif %}
+  </div>
+  {% if href %}{{ textLink(href, linkLabel) }}{% endif %}
+</header>
+{% endmacro %}
+
+{% macro socialLinks(list) %}
+<ul class="social" role="list">
+  {% for s in list %}
+    <li><a href="{{ s.url }}" rel="me noopener" aria-label="{{ s.name }}">{{ s.icon | icon | safe }}</a></li>
+  {% endfor %}
+</ul>
+{% endmacro %}
+
+{% macro stat(value, label) %}
+<div class="stat">
+  <dt class="stat__label">{{ label }}</dt>
+  <dd class="stat__value">{{ value | safe }}</dd>
+</div>
+{% endmacro %}
+
+{% macro tags(items, limit=99) %}
+<ul class="tags" role="list">
+  {% for t in items %}{% if loop.index <= limit %}<li>{{ t }}</li>{% endif %}{% endfor %}
+</ul>
+{% endmacro %}
+
+{% macro coverImage(project, sizes, eager=false) %}
+<img src="{{ project.cover | replace('-cover.webp', '-cover-800.webp') }}"
+  srcset="{{ project.cover | replace('-cover.webp', '-cover-400.webp') }} 400w, {{ project.cover | replace('-cover.webp', '-cover-600.webp') }} 600w, {{ project.cover | replace('-cover.webp', '-cover-800.webp') }} 800w, {{ project.cover }} 1200w"
+  sizes="{{ sizes }}" alt="{{ project.coverAlt }}" width="1200" height="630"
+  {% if eager %}fetchpriority="high"{% else %}loading="lazy" decoding="async"{% endif %} />
+{% endmacro %}
+
+{# A project tile. variant: 'default' (grid card) or 'compact' (icon + text row). #}
+{% macro projectCard(project, variant='default', sizes='(max-width: 720px) 100vw, (max-width: 1100px) 50vw, 380px', headingLevel=3) %}
+{% if variant == 'compact' %}
+<a class="project-row" href="/portfolio/{{ project.slug }}/">
+  <img class="project-row__icon" src="{{ project.icon }}" alt="" width="40" height="40" loading="lazy" />
+  <span class="project-row__text">
+    <strong>{{ project.name }}</strong>
+    <span>{{ project.tagline }}</span>
+  </span>
+  <span class="project-row__year">{{ project.years | replace(' – present', '') }}</span>
+  {{ 'arrow-up-right' | icon | safe }}
+</a>
+{% else %}
+<article class="project-card">
+  <a class="project-card__media" href="/portfolio/{{ project.slug }}/" tabindex="-1" aria-hidden="true">
+    {{ coverImage(project, sizes) }}
+  </a>
+  <div class="project-card__body">
+    <div class="project-card__meta">
+      <img src="{{ project.icon }}" alt="" width="22" height="22" loading="lazy" />
+      <span>{{ project.role }}</span>
+      <span class="dot-sep" aria-hidden="true"></span>
+      <span>{{ project.years | replace(' – present', ' to now') }}</span>
+    </div>
+    <h{{ headingLevel }} class="project-card__title"><a href="/portfolio/{{ project.slug }}/">{{ project.name }}</a></h{{ headingLevel }}>
+    <p class="project-card__summary">{{ project.summary }}</p>
+    {{ tags(project.stack, 4) }}
+  </div>
+</article>
+{% endif %}
+{% endmacro %}
+
+{# Text-first article row used on the home page and the Writing index. #}
+{% macro postRow(post, showYear=false) %}
+<article class="post-row" data-search="{{ (post.data.title + ' ' + (post.data.description or '') + ' ' + (post.data.categories or []) | join(' ')) | lower }}" data-categories="{{ (post.data.categories or []) | join('|') | lower }}">
+  <time class="post-row__date" datetime="{{ post.date | date('yyyy-LL-dd') }}">{{ post.date | date('LLL d, yyyy') }}</time>
+  <div class="post-row__text">
+    <h3 class="post-row__title"><a href="{{ post.url }}">{{ post.data.title }}</a></h3>
+    {% if post.data.description %}<p class="post-row__desc">{{ post.data.description }}</p>{% endif %}
+  </div>
+  {% if post.data.categories %}<span class="post-row__topic">{{ post.data.categories[0] }}</span>{% endif %}
+</article>
+{% endmacro %}

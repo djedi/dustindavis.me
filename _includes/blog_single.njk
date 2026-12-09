@@ -1,136 +1,104 @@
-<!DOCTYPE html>
-<html lang="en" data-theme="light">
-  {% set bannerPath = page.inputPath | directoryPath + '/' + banner %}
-  <head>
-    <meta charset="utf-8" />
-    <meta http-equiv="x-ua-compatible" content="ie=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+---
+layout: base.njk
+fullWidth: true
+bodyClass: is-article
+---
+{% from "components/ui.njk" import button, textLink %}
+{%- set bannerPath = page.inputPath | directoryPath + '/' + banner -%}
+{%- set eb = portfolio[0] -%}
+{%- set newer = collections.blog | getPreviousCollectionItem(page) -%}
+{%- set older = collections.blog | getNextCollectionItem(page) -%}
 
-
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-YTTL61KN8J"></script>
-    <script type="text/javascript">
-      window.dataLayer = window.dataLayer || [];
-      function gtag() { dataLayer.push(arguments); }
-      gtag('js', new Date());
-      gtag('config', 'G-YTTL61KN8J');
-    </script>
-
-    <!-- heading font only: the title is often the largest element; body text can swap in later -->
-    <link rel="preload" href="/static/fonts/jetbrains-mono-700.woff2" as="font" type="font/woff2" crossorigin />
-
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/lazysizes/5.3.2/lazysizes.min.js" async></script>
-
-    <style>{{ '/static/fonts/fonts.css' | inlineCss | safe }}{{ '/static/site.css' | inlineCss | safe }}</style>
-    {% include "theme-head.njk" %}
-
-    <link rel="manifest" href="/manifest.webmanifest" />
-    <title>{{ title }} — Dustin Davis</title>
-    <meta name="keywords" content="" />
-    <meta name="description" content="{{ description }}" />
-
-    <meta name="image" content="https://dustindavis.me{% metaImage bannerPath %}" />
-    <link rel="canonical" href="https://dustindavis.me{{ page.url }}" />
-    <meta property="og:url" content="https://dustindavis.me{{ page.url }}" />
-    <meta property="og:type" content="article" />
-    <meta property="og:title" content="{{ title }}" />
-    <meta property="og:description" content="{{ description }}" />
-    <meta property="og:image" content="https://dustindavis.me{% metaImage bannerPath %}" />
-
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:creator" content="@DustinDavis" />
-    <meta name="twitter:title" content="{{ title }}" />
-    <meta name="twitter:description" content="{{ description }}" />
-    <meta name="twitter:image" content="https://dustindavis.me{% metaImage bannerPath %}" />
-
-    <noscript>This site runs best with JavaScript enabled.</noscript>
-    <meta name="theme-color" content="#050806" />
-    <link rel="icon" href="/favicon.ico" sizes="48x48" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-    <link rel="alternate" type="application/rss+xml" title="Dustin Davis Blog RSS Feed" href="/blog/rss.xml" />
-    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
-  </head>
-  <body data-rain="intro">
-    <div class="page-shell">
-      {% include "header.njk" %}
-
-      <main class="page-main">
-        <article class="post wrap">
-          <header class="post__header">
-            <div class="section__label">
-              <span class="prompt">$</span> <span class="cmd">cat</span> ~/blog/{{ page.fileSlug }}.md
-            </div>
-
-            <div class="post__meta">
-              {% if categories %}
-                <div class="post__tags">
-                  {% for category in categories %}
-                    <span class="blog-category tag-static">{{ category }}</span>
-                  {% endfor %}
-                </div>
-              {% endif %}
-              <time datetime="{{ date | date('yyyy-LL-dd') }}">{{ date | date("LLLL dd, yyyy") }}</time>
-            </div>
-
-            <h1 class="post__title">{{ title }}</h1>
-            {% if description %}<p class="post__deck">{{ description }}</p>{% endif %}
-          </header>
-
-          <div class="post__body prose">
-            {% responsiveImage bannerPath, title, "blog-banner-image", 720, "", "(max-width: 760px) 100vw, 720px", "eager" %}
-            {% if bannerCredit %}
-              <div class="post__credit">{{ bannerCredit | markdown | safe }}</div>
-            {% endif %}
-            {{ content | safe }}
-          </div>
-
-          <footer class="post__footer">
-            <p class="post__updated">
-              Last updated
-              <a href="https://github.com/djedi/dustindavis.me/commits/main/{{ page.inputPath }}">
-                {{ date | date("EEEE, LLLL dd, yyyy") }}
-              </a>
-            </p>
-
-            <p class="post__projects">
-              <span class="post__projects-label">My projects</span>
-              {% for project in portfolio | selectattr("featured") | sort(false, false, "featured") %}
-                <a href="{{ project.url }}" target="_blank" rel="noopener noreferrer" title="{{ project.tagline }}">
-                  <img src="{{ project.icon }}" alt="" width="16" height="16" />{{ project.name }}
-                </a>
-              {% endfor %}
-            </p>
-
-            <div class="post__share">
-              <span>Share article</span>
-              <a href="https://x.com/intent/tweet?url={{ 'https://dustindavis.me' + page.url | urlencode }}&text={{ title | urlencode }} via @DustinDavis" target="_blank" rel="noopener" aria-label="𝕏 (Share on X)">𝕏</a>
-              <a href="https://www.facebook.com/sharer/sharer.php?u=https://dustindavis.me{{ page.url }}" target="_blank" rel="noopener" aria-label="Share on Facebook">Facebook</a>
-            </div>
-
-            <div class="post__author">
-              <img src="/images/dustin-160.avif" alt="Dustin Davis" width="72" height="72" />
-              <div>
-                <strong>Dustin Davis</strong> is a software engineer who loves to build. He lives in a small rural Utah town, is taking up gardening as a hobby, and is determined to grow his own food.
-              </div>
-            </div>
-          </footer>
-        </article>
-
-        <div class="post__discuss wrap">
-          <script defer src="https://commento.davis.im/js/commento.js"></script>
-          <div id="commento"></div>
-
-          <p class="post__discuss-links">
-            <a target="_blank" rel="noopener noreferrer" href="https://mobile.x.com/search?q=https%3A%2F%2Fdustindavis.me{{ page.url | urlencode }}">Discuss on 𝕏</a>
-            <span class="post__discuss-sep">•</span>
-            <a target="_blank" rel="noopener noreferrer" href="{{ page.inputPath | githubPath }}">Edit post on GitHub</a>
-          </p>
-        </div>
-      </main>
-
-      {% include "footer.njk" %}
+<article class="article">
+  <header class="article__header container">
+    <nav class="article__crumbs" aria-label="Breadcrumb">
+      <a href="/blog/">Writing</a>
+      {% if categories %}{{ 'chevron-right' | icon | safe }}<span>{{ categories[0] }}</span>{% endif %}
+    </nav>
+    <h1 class="article__title">{{ title }}</h1>
+    {% if description %}<p class="article__deck">{{ description }}</p>{% endif %}
+    <div class="byline">
+      <img src="/images/brand/dustin-headshot-400.webp" alt="" width="44" height="44" />
+      <div>
+        <strong>Dustin Davis</strong>
+        <span>
+          <time datetime="{{ date | date('yyyy-LL-dd') }}">{{ date | date('LLLL d, yyyy') }}</time>
+          <span class="dot-sep" aria-hidden="true"></span>
+          {{ content | readingTime }} min read
+        </span>
+      </div>
     </div>
-    <script src="/static/site.js?v={{ '/static/site.js' | assetVersion }}" defer></script>
-    <script async src="/2874fffa84c5.js"></script>
-  </body>
-</html>
+  </header>
+
+  {% if banner %}
+  <div class="article__banner container">
+    {% responsiveImage bannerPath, title, "article__banner-img", 1200, "", "(max-width: 1240px) 100vw, 1200px", "eager" %}
+    {% if bannerCredit %}<div class="article__credit">{{ bannerCredit | markdown | safe }}</div>{% endif %}
+  </div>
+  {% endif %}
+
+  <div class="article__body prose prose--article">
+    {{ content | safe }}
+  </div>
+
+  <footer class="article__footer">
+    {% if categories %}
+    <ul class="tags" role="list" aria-label="Topics">
+      {% for c in categories %}<li><a href="/blog/?q={{ c | lower | urlencode }}">{{ c }}</a></li>{% endfor %}
+    </ul>
+    {% endif %}
+
+    <div class="share">
+      <span class="eyebrow">Share</span>
+      <a href="https://x.com/intent/tweet?url={{ (site.url + page.url) | urlencode }}&amp;text={{ title | urlencode }}%20via%20%40DustinDavis" rel="noopener" aria-label="Share on X">{{ 'x' | icon | safe }}</a>
+      <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ (site.url + page.url) | urlencode }}" rel="noopener" aria-label="Share on LinkedIn">{{ 'linkedin' | icon | safe }}</a>
+      <a href="https://www.facebook.com/sharer/sharer.php?u={{ (site.url + page.url) | urlencode }}" rel="noopener" aria-label="Share on Facebook">{{ 'facebook' | icon | safe }}</a>
+      <button type="button" class="share__copy" data-copy="{{ site.url }}{{ page.url }}" aria-label="Copy link">{{ 'link' | icon | safe }}<span>Copy link</span></button>
+    </div>
+
+    <aside class="author-card">
+      <img src="/images/brand/dustin-headshot-400.webp" alt="" width="88" height="88" loading="lazy" />
+      <div>
+        <p class="eyebrow">Written by</p>
+        <h2>Dustin Davis</h2>
+        <p>Software engineer and founder with three decades of building software. He runs EnvelopeBudget and Red Seam Technologies from a small town in rural Utah.</p>
+        {{ textLink('/about/', 'More about Dustin') }}
+      </div>
+    </aside>
+
+    <aside class="promo-card" aria-label="EnvelopeBudget">
+      <img class="promo-card__icon" src="{{ eb.icon }}" alt="" width="48" height="48" loading="lazy" />
+      <div class="promo-card__text">
+        <p class="eyebrow">From the author</p>
+        <h2>{{ eb.name }}: {{ eb.tagline | lower }}.</h2>
+        <p>Give every dollar a job, sync your bank, and know what you can spend before you spend it. No ads, no investors, one price.</p>
+      </div>
+      {{ button(eb.url, 'Try EnvelopeBudget', 'arrow-up-right', 'accent', true) }}
+    </aside>
+
+    <p class="article__meta-links">
+      <a href="https://github.com/djedi/dustindavis.me/commits/main/{{ page.inputPath }}" rel="noopener">{{ 'history' | icon | safe }} Revision history</a>
+      <a href="{{ page.inputPath | githubPath }}" rel="noopener">{{ 'pencil' | icon | safe }} Suggest an edit</a>
+    </p>
+  </footer>
+</article>
+
+<nav class="pager container" aria-label="More articles">
+  {% if older %}
+  <a class="pager__link" href="{{ older.url }}">
+    <span class="eyebrow">{{ 'arrow-left' | icon | safe }} Older</span>
+    <strong>{{ older.data.title }}</strong>
+  </a>
+  {% else %}<span></span>{% endif %}
+  {% if newer %}
+  <a class="pager__link pager__link--next" href="{{ newer.url }}">
+    <span class="eyebrow">Newer {{ 'arrow-right' | icon | safe }}</span>
+    <strong>{{ newer.data.title }}</strong>
+  </a>
+  {% endif %}
+</nav>
+
+<section class="comments container" aria-label="Comments">
+  <script defer src="https://commento.davis.im/js/commento.js"></script>
+  <div id="commento"></div>
+</section>

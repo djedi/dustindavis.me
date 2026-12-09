@@ -1,22 +1,6 @@
 export default [
-  {
-    label: 'Blog',
-    url: '/blog/',
-    ariaLabel: 'View blog page',
-  },
-  {
-    label: 'Portfolio',
-    url: '/portfolio/',
-    ariaLabel: 'View portfolio page',
-  },
-  {
-    label: 'Uses',
-    url: '/uses/',
-    ariaLabel: 'Tools Dustin Davis uses',
-  },
-  {
-    label: 'About',
-    url: '/about/',
-    ariaLabel: 'View about page',
-  },
+  { label: 'Work', url: '/portfolio/', ariaLabel: 'Products and projects' },
+  { label: 'Writing', url: '/blog/', ariaLabel: 'Articles' },
+  { label: 'About', url: '/about/', ariaLabel: 'About Dustin Davis' },
+  { label: 'Uses', url: '/uses/', ariaLabel: 'Tools Dustin Davis uses' },
 ];

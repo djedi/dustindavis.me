@@ -1,148 +1,165 @@
 ---
 title: Dustin Davis
-description: Software engineer who improves systems through automation. Building EnvelopeBudget, Red Seam, and the occasional weekend project.
+description: Software engineer and founder with three decades of building software. Creator of EnvelopeBudget, the envelope budgeting app for couples and families.
 fullWidth: true
+bodyClass: is-home
 ---
+{% from "components/ui.njk" import button, textLink, sectionHead, stat, projectCard, postRow, coverImage, tags %}
+{%- set featured = portfolio | selectattr("featured") | sort(false, false, "featured") -%}
+{%- set eb = featured[0] -%}
+{%- set posts = collections.blog -%}
 
-<section class="hero">
-  <div class="hero__copy">
-    <p class="hero__eyebrow">
-      <span class="dot"></span> Software Engineer · Utah
-    </p>
-    <h1>
-      Hi, I'm Dustin. I make systems
-      <span class="accent">do the boring parts</span> for me.
-    </h1>
-    <p class="hero__lede">
-      Full-stack engineer, people manager, and relentless automator. I build
-      products, unblock teams, and write about what I learn along the way.
-    </p>
-    <p class="hero__typed">
-      <span class="prompt" style="color: var(--accent-2)">$</span>
-      <span id="typed"></span><span class="cursor">_</span>
-    </p>
+<section class="hero" aria-labelledby="hero-title">
+  <div class="container hero__grid">
+    <div class="hero__copy">
+      <p class="eyebrow eyebrow--light">Software engineer · Founder · Utah</p>
+      <h1 class="hero__title" id="hero-title">Thirty years of building software <em>people depend on.</em></h1>
+      <p class="hero__lede">
+        I'm Dustin Davis. I've spent three decades designing, shipping, and running
+        software used by millions of people, from enterprise live event and video streaming systems to the
+        products I build and run myself. I lead teams, write the code, and see it all the
+        way to production.
+      </p>
+      <div class="hero__actions">
+        {{ button('/portfolio/', 'See the work', 'arrow-right', 'light') }}
+        {{ button(eb.url, 'Try EnvelopeBudget', 'arrow-up-right', 'ghost-light', true) }}
+      </div>
+    </div>
+    <figure class="hero__photo">
+      <picture>
+        <source type="image/webp" srcset="/images/brand/dustin-hero-600.webp 600w, /images/brand/dustin-hero-900.webp 900w, /images/brand/dustin-hero-1400.webp 1400w" sizes="(max-width: 860px) 90vw, 460px" />
+        <img src="/images/brand/dustin-hero-900.jpg" alt="Dustin Davis leaning against a weathered timber post at golden hour" width="900" height="1125" fetchpriority="high" />
+      </picture>
+    </figure>
   </div>
-
-  <div class="hero__portrait">
-    <img src="/images/dustin-avatar-600.webp" srcset="/images/dustin-avatar-300.webp 300w, /images/dustin-avatar-600.webp 600w" sizes="(max-width: 640px) 190px, 300px" alt="Dustin Davis" width="600" height="600" />
-    <span class="hero__portrait-tag" aria-hidden="true">// identity.verified</span>
+  <div class="container">
+    <dl class="hero__stats">
+      {{ stat(site.yearsBuilding + '<span>years</span>', 'Building software') }}
+      {{ stat('2009', 'Founded EnvelopeBudget') }}
+      {{ stat(portfolio | length, 'Products and sites shipped') }}
+      {{ stat(posts | length, 'Articles published') }}
+    </dl>
   </div>
 </section>
 
-<section class="section">
-  <div class="section__label">
-    <span class="prompt">$</span> <span class="cmd">ls</span> ~/projects --featured
-  </div>
+<section class="section section--flagship" aria-labelledby="flagship-title">
+  <div class="container flagship">
+    <div class="flagship__intro">
+      <p class="eyebrow">Flagship product</p>
+      <h2 class="flagship__title" id="flagship-title">
+        <img src="{{ eb.icon }}" alt="" width="48" height="48" />
+        {{ eb.name }}
+      </h2>
+      <p class="flagship__tagline">{{ eb.tagline }}.</p>
+      <p class="flagship__summary">{{ eb.summary }}</p>
+      <div class="flagship__actions">
+        {{ button(eb.url, 'Start budgeting', 'arrow-up-right', 'accent', true) }}
+        {{ textLink('/portfolio/' + eb.slug + '/', 'Read the story') }}
+      </div>
+      <ul class="platforms" role="list" aria-label="Available on">
+        <li><a href="{{ eb.url }}" rel="noopener">{{ 'globe' | icon | safe }} Web</a></li>
+        <li><a href="{{ eb.links[1].url }}" rel="noopener">{{ 'smartphone' | icon | safe }} iPhone and iPad</a></li>
+        <li><a href="{{ eb.links[2].url }}" rel="noopener">{{ 'tablet-smartphone' | icon | safe }} Android</a></li>
+      </ul>
+    </div>
 
-  <ul class="portfolio-grid portfolio-grid--featured">
-    {% for project in portfolio | selectattr("featured") | sort(false, false, "featured") %}
-    <li class="portfolio-card">
-      <a href="/portfolio/{{ project.slug }}/" class="portfolio-card__cover">
-        <img src="{{ project.cover | replace('-cover.webp', '-cover-600.webp') }}" srcset="{{ project.cover | replace('-cover.webp', '-cover-400.webp') }} 400w, {{ project.cover | replace('-cover.webp', '-cover-600.webp') }} 600w, {{ project.cover | replace('-cover.webp', '-cover-800.webp') }} 800w, {{ project.cover }} 1200w" sizes="(max-width: 560px) 100vw, (max-width: 960px) 45vw, 240px" alt="{{ project.coverAlt }}" width="1200" height="630" loading="lazy" />
+    <figure class="flagship__shot">
+      <a href="{{ eb.url }}" rel="noopener" tabindex="-1" aria-hidden="true">
+        {{ coverImage(eb, '(max-width: 960px) 100vw, 680px') }}
       </a>
-      <div class="portfolio-card__body">
-        <div class="portfolio-card__head">
-          <img src="{{ project.icon }}" alt="" width="28" height="28" />
-          <h2><a href="/portfolio/{{ project.slug }}/">{{ project.name }}</a></h2>
-        </div>
-        <p class="portfolio-card__meta">{{ project.tagline }}</p>
-      </div>
-    </li>
-    {% endfor %}
-  </ul>
+    </figure>
 
-  <div class="post-list__foot">
-    <a class="link-arrow" href="/portfolio/">View all projects</a>
+    <blockquote class="flagship__quote">
+      <p>{{ eb.story[2] | replace('Then I rebuilt it from the ground up. ', '') }}</p>
+    </blockquote>
+
+    <ul class="feature-list" role="list">
+      {%- set featureIcons = ['landmark', 'trending-down', 'users', 'shopping-cart', 'smartphone', 'sparkles'] -%}
+      {% for h in eb.highlights %}{% if loop.index <= 6 %}
+      <li class="feature">
+        <span class="feature__icon">{{ featureIcons[loop.index0] | icon | safe }}</span>
+        <h3>{{ h.title }}</h3>
+        <p>{{ h.body }}</p>
+      </li>
+      {% endif %}{% endfor %}
+    </ul>
   </div>
 </section>
 
-<section class="section">
-  <div class="section__label">
-    <span class="prompt">$</span> <span class="cmd">ls</span> ~/blog --recent
+<section class="section" aria-labelledby="work-title">
+  <div class="container">
+    {{ sectionHead('Selected work', 'Products I build, own, and operate.', 'Every one of these is live and in production. Some are businesses. Some started as weekend projects and grew up.', '/portfolio/', 'All ' + (portfolio | length) + ' projects', 'work-title') }}
+    <div class="project-grid">
+      {% for project in portfolio %}{% if project.slug != eb.slug and loop.index <= 7 %}
+        {{ projectCard(project) }}
+      {% endif %}{% endfor %}
+    </div>
   </div>
+</section>
 
-  <div class="post-list">
-    {% set recentPosts = collections.blog | limit(5) %} {% for post in
-    recentPosts %}
-    <a
-      class="post-card"
-      href="{{ post.url }}"
-    >
-      {% if post.data.banner %} {% set imagePath = post.inputPath |
-      directoryPath %}
-      <div class="post-card__media blog-post-box__media">
-        {% responsiveImage imagePath + '/' + post.data.banner, post.data.title, "blog-image", 480, "", "(max-width: 640px) 100vw, 220px", "lazy" %}
-      </div>
-      {% endif %}
-      <div class="post-card__body">
-        <h3 class="post-card__title">{{ post.data.title }}</h3>
-        {% if post.data.description %}
-        <p class="post-card__desc">{{ post.data.description }}</p>
-        {% endif %}
-        <span class="post-card__more">read →</span>
-      </div>
-    </a>
-    {% endfor %}
+<section class="section section--band" aria-labelledby="career-title">
+  <div class="container career">
+    <div class="career__intro">
+      <p class="eyebrow">Experience</p>
+      <h2 class="section-head__title" id="career-title">Enterprise discipline. Founder instincts.</h2>
+      <p>
+        I spent ten years at Uplynk building enterprise live event and video streaming
+        systems, and before that worked at IHC Health Plans and 3M Health Information
+        Systems. I've also built companies of my own. That mix matters. I know how
+        to ship inside process, and I know how to ship when there is no process at all.
+      </p>
+      <p>
+        I manage people, unblock teams, and still write production code. If I do something
+        twice, I automate it.
+      </p>
+      {{ textLink('/about/', 'More about me') }}
+    </div>
+
+    <ol class="timeline" role="list">
+      <li><span class="timeline__year">2002</span><div><h3>Founded Shiblon Software</h3><p>An LDS software label, revived in 2025. Home to Nephi's Gate and Book of Mormon 365.</p></div></li>
+      <li><span class="timeline__year">2009</span><div><h3>Launched EnvelopeBudget</h3><p>Began as Inzolo, my first real Django app. Still indie, still growing, rebuilt from the ground up.</p></div></li>
+      <li><span class="timeline__year">2014</span><div><h3>Founded Red Seam Technologies</h3><p>My studio for client work: fast, professional websites, apps, and automations for small businesses.</p></div></li>
+      <li><span class="timeline__year">Today</span><div><h3>Building in Rust, Svelte, Swift, and AI</h3><p>Analytics, productivity, and native apps, plus MCP servers so AI agents can work with them.</p></div></li>
+    </ol>
+
+    <div class="capabilities">
+      <h3 class="eyebrow">What I bring</h3>
+      <ul role="list">
+        <li>{{ 'layers' | icon | safe }}<div><strong>Full-stack product engineering</strong><span>Database to UI to App Store, owned end to end.</span></div></li>
+        <li>{{ 'users-round' | icon | safe }}<div><strong>Engineering leadership</strong><span>Mentoring engineers, unblocking teams, keeping work shipping.</span></div></li>
+        <li>{{ 'workflow' | icon | safe }}<div><strong>Automation</strong><span>Turning slow, error-prone work into systems that run themselves.</span></div></li>
+        <li>{{ 'server' | icon | safe }}<div><strong>Production operations</strong><span>Self-hosted infrastructure, deploys, and uptime I answer for.</span></div></li>
+      </ul>
+      {{ tags(['Rust', 'Svelte', 'Python', 'Django', 'Go', 'Swift', 'Flutter', 'PostgreSQL', 'Docker', 'MCP']) }}
+    </div>
   </div>
+</section>
 
-  <div class="post-list__foot">
-    <a class="link-arrow" href="/blog"
-      >View all articles</a
-    >
+<section class="section" aria-labelledby="writing-title">
+  <div class="container">
+    {{ sectionHead('Writing', 'Notes from the workbench.', 'Field notes on automation, software engineering, and building products. Mostly written so future me remembers how I did it.', '/blog/', 'All ' + (posts | length) + ' articles', 'writing-title') }}
+    <div class="writing">
+      {% set post = posts[0] %}{% include "components/post-feature.njk" %}
+      <div class="post-list">
+        {% for p in posts %}{% if loop.index > 1 and loop.index <= 6 %}{{ postRow(p) }}{% endif %}{% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="closer" aria-labelledby="closer-title">
+  <div class="container closer__inner">
+    <div>
+      <h2 id="closer-title">Have something worth building?</h2>
+      <p>I take on a limited number of projects through Red Seam Technologies, and I'm always open to a conversation about engineering leadership.</p>
+    </div>
+    <div class="closer__actions">
+      {{ button('https://redseam.com', 'Work with Red Seam', 'arrow-up-right', 'light', true) }}
+      {{ button('https://www.linkedin.com/in/dustindavis/', 'Connect on LinkedIn', 'linkedin', 'ghost-light', true) }}
+    </div>
   </div>
 </section>
 
 <!-- Clicky -->
 <script async data-id="101491563" src="https://static.getclicky.com/js"></script>
-<noscript
-  ><p>
-    <img
-      alt="Clicky"
-      width="1"
-      height="1"
-      src="https://in.getclicky.com/101491563ns.gif"
-    /></p
-></noscript>
-
-<script>
-  ;(function () {
-    var phrases = [
-      "automate --the-tedious-stuff",
-      "ship envelopebudget.com",
-      "coach little-league --sport=baseball",
-      "refactor legacy --without-fear",
-      "make dirty-soda && write code",
-    ]
-    var el = document.getElementById("typed")
-    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      if (el) el.textContent = phrases[0]
-      return
-    }
-    var pi = 0,
-      ci = 0,
-      deleting = false
-    function tick() {
-      var word = phrases[pi]
-      el.textContent = word.substring(0, ci)
-      if (!deleting) {
-        if (ci < word.length) {
-          ci++
-          setTimeout(tick, 55)
-        } else {
-          deleting = true
-          setTimeout(tick, 1600)
-        }
-      } else {
-        if (ci > 0) {
-          ci--
-          setTimeout(tick, 28)
-        } else {
-          deleting = false
-          pi = (pi + 1) % phrases.length
-          setTimeout(tick, 350)
-        }
-      }
-    }
-    tick()
-  })()
-</script>
+<noscript><p><img alt="" width="1" height="1" src="https://in.getclicky.com/101491563ns.gif" /></p></noscript>

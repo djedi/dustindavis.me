@@ -1,68 +1,81 @@
+{%- set isPost = page.inputPath and ('/blog/' in page.inputPath) and banner -%}
+{%- set fullTitle = (title + ' · ' + site.name) if (title and title != site.name) else (site.name + ' · ' + site.role) -%}
+{%- set metaDescription = description or site.description -%}
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta http-equiv="x-ua-compatible" content="ie=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
-
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
 
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-YTTL61KN8J"></script>
-    <script type="text/javascript">
+    <script>
       window.dataLayer = window.dataLayer || [];
       function gtag() { dataLayer.push(arguments); }
       gtag('js', new Date());
       gtag('config', 'G-YTTL61KN8J');
     </script>
 
-    <link rel="preload" href="/static/fonts/jetbrains-mono-700.woff2" as="font" type="font/woff2" crossorigin />
+    {% include "partials/theme-head.njk" %}
 
+    <link rel="preload" href="/static/fonts/archivo-normal-var.woff2" as="font" type="font/woff2" crossorigin />
+    {% if isPost %}<link rel="preload" href="/static/fonts/source-serif-4-normal-var.woff2" as="font" type="font/woff2" crossorigin />{% endif %}
+    <style>{{ '/static/fonts/fonts.css' | inlineCss | safe }}{{ '/static/site.css' | inlineCss | safe }}</style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/lazysizes/5.3.2/lazysizes.min.js" async></script>
 
-    <style>{{ '/static/fonts/fonts.css' | inlineCss | safe }}{{ '/static/site.css' | inlineCss | safe }}</style>
-    {% include "theme-head.njk" %}
-
-    <link rel="manifest" href="/manifest.webmanifest" />
-    <title>{% if title %}{{ title }}{% else %}Dustin Davis{% endif %}</title>
-    <meta name="image" content="https://dustindavis.me/images/og-default.jpg" />
-    <link rel="canonical" href="https://dustindavis.me{{ page.url }}" />
-    <meta property="og:url" content="https://dustindavis.me{{ page.url }}" />
-    <meta property="og:title" content="{% if title %}{{ title }}{% else %}Dustin Davis{% endif %}" />
-    <meta property="og:description" content="{% if description %}{{ description }}{% else %}Software engineer who improves systems through automation.{% endif %}" />
-    <meta property="og:image" content="https://dustindavis.me/images/og-default.jpg" />
+    <title>{{ fullTitle }}</title>
+    <meta name="description" content="{{ metaDescription }}" />
+    <link rel="canonical" href="{{ site.url }}{{ page.url }}" />
+    {% if isPost %}
+      {%- set bannerPath = page.inputPath | directoryPath + '/' + banner -%}
+      <meta property="og:type" content="article" />
+      <meta property="og:image" content="{{ site.url }}{% metaImage bannerPath %}" />
+      <meta name="twitter:image" content="{{ site.url }}{% metaImage bannerPath %}" />
+      <meta property="article:published_time" content="{{ date | date('yyyy-LL-dd') }}" />
+    {% else %}
+      <meta property="og:type" content="website" />
+      <meta property="og:image" content="{{ site.url }}/images/og-default.jpg" />
+      <meta name="twitter:image" content="{{ site.url }}/images/og-default.jpg" />
+    {% endif %}
+    <meta property="og:url" content="{{ site.url }}{{ page.url }}" />
+    <meta property="og:site_name" content="{{ site.name }}" />
+    <meta property="og:title" content="{{ title or site.name }}" />
+    <meta property="og:description" content="{{ metaDescription }}" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:creator" content="@DustinDavis" />
-    <meta name="twitter:title" content="{% if title %}{{ title }}{% else %}Dustin Davis{% endif %}" />
-    <meta name="twitter:description" content="{% if description %}{{ description }}{% else %}Software engineer who improves systems through automation.{% endif %}" />
-    <meta name="twitter:image" content="https://dustindavis.me/images/og-default.jpg" />
-    <meta name="description" content="{% if description %}{{ description }}{% else %}Software engineer who improves systems through automation.{% endif %}" />
-    <meta name="keywords" content="Software Engineer, Automation" />
-    <noscript>This site runs best with JavaScript enabled.</noscript>
+    <meta name="twitter:title" content="{{ title or site.name }}" />
+    <meta name="twitter:description" content="{{ metaDescription }}" />
     <script type="application/ld+json">
-      [{ "@context": "http://schema.org", "@type": "WebSite", "url": "https://dustindavis.me", "name": "Dustin Davis", "alternateName": "About Dustin Davis" }]
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "{{ site.name }}",
+        "url": "{{ site.url }}",
+        "jobTitle": "{{ site.role }}",
+        "sameAs": [{% for s in site.social %}"{{ s.url }}"{% if not loop.last %}, {% endif %}{% endfor %}]
+      }
     </script>
-    <meta name="theme-color" content="#050806" />
+
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#0c0f13" />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-    <link rel="alternate" type="application/rss+xml" title="Dustin Davis Blog RSS Feed" href="/blog/rss.xml" />
+    <link rel="alternate" type="application/rss+xml" title="Dustin Davis · Writing" href="/blog/rss.xml" />
     <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
   </head>
-  <body>
-    <div class="page-shell">
-      {% include "header.njk" %}
-      <main class="page-main">
-        {% if fullWidth %}
-          <div class="wrap wrap-wide">
-            {% block content_wide %}{{ content | safe }}{% endblock %}
-          </div>
-        {% else %}
-          <div class="prose">
-            {{ content | safe }}
-          </div>
-        {% endif %}
-      </main>
-      {% include "footer.njk" %}
-    </div>
+  <body class="{{ bodyClass or '' }}">
+    <a class="skip-link" href="#main">Skip to content</a>
+    {% include "partials/header.njk" %}
+    <main id="main" class="site-main">
+      {% if fullWidth or isPost %}
+        {{ content | safe }}
+      {% else %}
+        <div class="container page-prose">
+          <div class="prose">{{ content | safe }}</div>
+        </div>
+      {% endif %}
+    </main>
+    {% include "partials/footer.njk" %}
     <script src="/static/site.js?v={{ '/static/site.js' | assetVersion }}" defer></script>
     <script async src="/2874fffa84c5.js"></script>
   </body>

@@ -1,0 +1,27 @@
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a class="wordmark" href="/" aria-label="{{ site.name }}, home">
+      <span class="wordmark__mark" aria-hidden="true">DD</span>
+      <span class="wordmark__name">{{ site.name }}</span>
+    </a>
+
+    <nav class="site-nav" id="site-nav" aria-label="Primary">
+      {% for item in nav %}
+        {%- set current = page.url == item.url or (item.url != '/' and page.url.startsWith(item.url)) -%}
+        <a href="{{ item.url }}"{% if current %} aria-current="page"{% endif %}>{{ item.label }}</a>
+      {% endfor %}
+    </nav>
+
+    <div class="site-header__tools">
+      <a class="btn btn--small btn--accent site-header__cta" href="{{ portfolio[0].url }}">
+        Try EnvelopeBudget
+      </a>
+      <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle dark mode">
+        {% icon "moon" %}{% icon "sun" %}
+      </button>
+      <button type="button" class="icon-btn nav-toggle" aria-controls="site-nav" aria-expanded="false" aria-label="Open menu">
+        {% icon "menu" %}
+      </button>
+    </div>
+  </div>
+</header>
