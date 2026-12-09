@@ -238,6 +238,60 @@ export default [
     ],
   },
   {
+    slug: 'dailytendermercies',
+    name: 'Daily Tender Mercies',
+    url: 'https://dailytendermercies.com',
+    icon: '/images/dailytendermercies.webp',
+    cover: '/images/portfolio/dailytendermercies-cover.webp',
+    coverAlt:
+      'Daily Tender Mercies social card: "Have I seen the hand of God in my life today?" beside a watercolor of an open journal in morning light',
+    tagline: 'A private journal for the hand of the Lord in your life',
+    summary:
+      'A free, private journal for recording one tender mercy a day, with On this day memories, a year calendar, search, and streaks.',
+    role: 'Creator · Developer',
+    years: '2008 – present',
+    status: 'Live',
+    stack: ['Rust', 'Axum', 'SQLite', 'SvelteKit', 'Svelte 5', 'TypeScript', 'Docker', 'Caddy'],
+    links: [{ label: 'dailytendermercies.com', url: 'https://dailytendermercies.com' }],
+    story: [
+      'In 2008, inspired by President Henry B. Eyring\'s talk "O Remember, Remember" and Elder David A. Bednar\'s "The Tender Mercies of the Lord," I started a WordPress blog to write down one place each day where I had seen the hand of the Lord. Over twelve years it grew to 812 posts, including a 102-day streak, before going quiet in 2020.',
+      'In 2026 I rebuilt it from scratch as a private journal anyone can sign up for. All 809 of my old entries and their photos came along, and every entry is now private to its author.',
+      'The new version is a small Rust server on SQLite with a SvelteKit front end, shipped as a single Docker container. Next up: a better phone experience, then features as I find I need them while writing again.',
+    ],
+    highlights: [
+      {
+        title: 'One question a day',
+        body: 'The journal opens on a single prompt: where did you see the hand of the Lord today?',
+      },
+      {
+        title: 'On this day',
+        body: 'Shows what you wrote on the same date in past years, so old mercies resurface.',
+      },
+      {
+        title: 'Year calendar & streaks',
+        body: 'See the days you wrote at a glance, with current and longest streaks.',
+      },
+      {
+        title: 'Search, tags & photos',
+        body: 'Full-text search, tags for the people involved, and private photo uploads.',
+      },
+      {
+        title: 'Private by default',
+        body: 'Entries are visible only to their author, and you can export everything as JSON anytime.',
+      },
+      {
+        title: 'Light, system & dark themes',
+        body: 'A calm watercolor design that is easy to read late at night.',
+      },
+    ],
+    related: [
+      {
+        label: 'Daily Tender Mercies Is Back, and Now Anyone Can Use It',
+        url: '/blog/daily-tender-mercies-reborn/',
+      },
+    ],
+  },
+  {
     slug: 'inzolo',
     name: 'Inzolo',
     url: 'https://inzolo.com',
