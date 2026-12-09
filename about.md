@@ -3,7 +3,7 @@ title: About
 description: Rural Utah raised. Baseball, movies, audiobooks, and a life rebuilt. All about Dustin Davis.
 ---
 
-<img class="about-portrait" src="/images/brand/dustin-portrait-400.webp" alt="Dustin Davis" width="160" height="160" />
+<img class="about-portrait" src="/images/brand/dustin-headshot-400.webp" alt="Dustin Davis" width="160" height="160" />
 
 # Hello, I'm Dustin.
 I'm a software engineer who grew up in a small rural Utah town, left to see the

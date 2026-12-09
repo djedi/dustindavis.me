@@ -10,10 +10,6 @@ bodyClass: is-home
 {%- set posts = collections.blog -%}
 
 <section class="hero" aria-labelledby="hero-title">
-  <picture class="hero__backdrop" aria-hidden="true">
-    <source type="image/webp" srcset="/images/brand/hero-valley-1200.webp 1200w, /images/brand/hero-valley-2000.webp 2000w" sizes="100vw" />
-    <img src="/images/brand/hero-valley-2000.jpg" alt="" width="2000" height="1126" fetchpriority="high" />
-  </picture>
   <div class="container hero__grid">
     <div class="hero__copy">
       <p class="eyebrow eyebrow--light">Software engineer · Founder · Utah</p>
@@ -29,8 +25,11 @@ bodyClass: is-home
         {{ button(eb.url, 'Try EnvelopeBudget', 'arrow-up-right', 'ghost-light', true) }}
       </div>
     </div>
-    <figure class="hero__portrait">
-      <img src="/images/brand/dustin-portrait-800.webp" srcset="/images/brand/dustin-portrait-400.webp 400w, /images/brand/dustin-portrait-800.webp 800w" sizes="(max-width: 860px) 80vw, 480px" alt="Dustin Davis" width="800" height="707" fetchpriority="high" />
+    <figure class="hero__photo">
+      <picture>
+        <source type="image/webp" srcset="/images/brand/dustin-hero-600.webp 600w, /images/brand/dustin-hero-900.webp 900w, /images/brand/dustin-hero-1400.webp 1400w" sizes="(max-width: 860px) 90vw, 460px" />
+        <img src="/images/brand/dustin-hero-900.jpg" alt="Dustin Davis leaning against a weathered timber post at golden hour" width="900" height="1125" fetchpriority="high" />
+      </picture>
     </figure>
   </div>
   <div class="container">
