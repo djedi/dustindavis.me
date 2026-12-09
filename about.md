@@ -56,8 +56,9 @@ can belong anywhere.
 ## I love to build
 Making things is my default setting. Software, furniture, plans, systems —
 doesn't matter. If it can be built, I want to build it, and I want to build it
-well. I've spent my career at companies like IHC Health Plans, 3M Health
-Information Systems, and a few great places in between (see my
+well. I've spent my career at companies like Uplynk, where I spent ten years
+building enterprise live event and video streaming systems, IHC Health Plans,
+3M Health Information Systems, and a few great places in between (see my
 [LinkedIn](https://www.linkedin.com/in/dustindavis/)), and I picked up a degree
 in Computer Information Systems from Weber State along the way.
 
