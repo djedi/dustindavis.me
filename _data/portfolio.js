@@ -634,6 +634,53 @@ export default [
     ],
   },
   {
+    slug: 'bookofmormon365',
+    name: 'Book of Mormon 365',
+    url: 'https://bookofmormon365.com',
+    icon: '/images/bookofmormon365.webp',
+    cover: '/images/portfolio/bookofmormon365-cover.webp',
+    coverAlt:
+      'Book of Mormon 365: "Read the Book of Mormon every day." above all 239 chapters, with the chapters read struck through in colored pencil and Alma 32 circled as today',
+    tagline: 'Read the Book of Mormon every day',
+    summary:
+      'A free daily reading companion that shows all 239 chapters on one page, strikes through each one you read in colored pencil, and keeps your streak and goals.',
+    role: 'Creator · Developer',
+    years: '2025 – present',
+    status: 'Live',
+    stack: ['PHP', 'PostgreSQL', 'Web Components', 'Apache', 'Docker', 'Caddy', 'WebAuthn'],
+    links: [{ label: 'bookofmormon365.com', url: 'https://bookofmormon365.com' }],
+    story: [
+      'I love the Book of Mormon and want to help everyone read it every day. Book of Mormon 365 was the first project of the 2025 Shiblon Software revival: log your daily reading, keep a streak, and set a goal to finish the book.',
+      'In 2026 I redesigned it as a marked scripture page. The whole book sits on one page as a chapter index, every chapter you read is struck through in colored pencil, and today’s chapter is circled. The pencil marks, design comps, and new app icon were drawn with AI image generation, and the pages share a small set of web components.',
+    ],
+    highlights: [
+      {
+        title: 'The whole book on one page',
+        body: 'All 15 books and 239 chapters, struck through in colored pencil as you read, with today’s chapter circled.',
+      },
+      {
+        title: 'Streaks and goals',
+        body: 'Log today’s reading, keep a streak, and set a streak goal or a finish-by date with daily chapter targets.',
+      },
+      {
+        title: 'Daily scripture by email',
+        body: 'A verse and a ponder question every morning, also shared to Facebook and X.',
+      },
+      {
+        title: 'Printable reading charts',
+        body: 'Free 30, 90, 180, and 365-day charts to print and tick off with a pencil, plus a bookmark maker.',
+      },
+      {
+        title: 'Games and quizzes',
+        body: 'A character quiz, trivia, scripture match, a timeline challenge, and prophet quotes.',
+      },
+      {
+        title: 'Passkeys and an API',
+        body: 'Sign in with a passkey or magic link, and use API tokens for your own tools.',
+      },
+    ],
+  },
+  {
     slug: 'nephisgate',
     name: "Nephi's Gate",
     url: 'https://nephisgate.com',
